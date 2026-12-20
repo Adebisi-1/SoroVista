@@ -37,6 +37,21 @@ func ExampleEventBucket() {
 	// Output: 12:00: 3 events
 }
 
+func ExampleEventPage() {
+	page := EventPage{
+		Events: []Event{
+			{ID: "0000000000000001-0000000001", ContractID: "CABC123"},
+		},
+		NextCursor: "next-page",
+	}
+
+	fmt.Printf("%d event for %s\n", len(page.Events), page.Events[0].ContractID)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// 1 event for CABC123
+	// true
+}
+
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
 		name  string
