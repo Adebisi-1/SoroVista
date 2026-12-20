@@ -52,6 +52,29 @@ func ExampleEventPage() {
 	// true
 }
 
+func ExampleContractStats() {
+	stats := ContractStats{
+		ContractID:  "CABC123",
+		TotalEvents: 42,
+		FirstLedger: 100,
+		LastLedger:  142,
+		TypeBreakdown: []TypeCount{
+			{Type: "transfer", Count: 30},
+			{Type: "mint", Count: 12},
+		},
+	}
+
+	fmt.Printf("%s: %d events, ledgers %d-%d\n",
+		stats.ContractID, stats.TotalEvents, stats.FirstLedger, stats.LastLedger)
+	for _, count := range stats.TypeBreakdown {
+		fmt.Printf("%s: %d\n", count.Type, count.Count)
+	}
+	// Output:
+	// CABC123: 42 events, ledgers 100-142
+	// transfer: 30
+	// mint: 12
+}
+
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
 		name  string
