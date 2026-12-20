@@ -25,6 +25,18 @@ func ExampleContractPage() {
 	// true
 }
 
+func ExampleEventBucket() {
+	start := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
+	bucket := EventBucket{
+		Start: start,
+		End:   start.Add(15 * time.Minute),
+		Count: 3,
+	}
+
+	fmt.Printf("%s: %d events\n", bucket.Start.Format("15:04"), bucket.Count)
+	// Output: 12:00: 3 events
+}
+
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
 		name  string
