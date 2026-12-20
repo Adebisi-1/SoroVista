@@ -1,12 +1,29 @@
 package source
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func ExampleContractPage() {
+	page := ContractPage{
+		Contracts: []Contract{
+			{ID: "CABC123", EventCount: 42, FirstLedger: 100, LastLedger: 142},
+		},
+		NextCursor: "next-page",
+	}
+
+	contract := page.Contracts[0]
+	fmt.Printf("%s has %d events\n", contract.ID, contract.EventCount)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// CABC123 has 42 events
+	// true
+}
 
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
