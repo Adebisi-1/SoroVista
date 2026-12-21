@@ -10,8 +10,11 @@ import (
 func ExampleNewXDRDecoder() {
 	dec := decode.NewXDRDecoder()
 
-	sym := xdr.ScSymbol("transfer")
-	sc := xdr.ScVal{Type: xdr.ScValTypeScvSymbol, Sym: &sym}
+	var sym xdr.ScSymbol = "transfer"
+	sc := xdr.ScVal{
+		Type: xdr.ScValTypeScvSymbol,
+		Sym:  &sym,
+	}
 	base64XDR, err := xdr.MarshalBase64(sc)
 	if err != nil {
 		fmt.Println("err:", err)
