@@ -7,10 +7,10 @@ import (
 )
 
 func ExampleNetworkByName() {
-	net := config.NetworkByName("testnet")
+	net := config.NetworkByName("pubnet")
 	if net != nil {
 		fmt.Println(net.Name)
 	}
 	// Output:
-	// testnet
+	// pubnet
 }
