@@ -43,3 +43,19 @@ func ExampleGetEventsResult() {
 	// events: 1 latest ledger: 1210
 	// next cursor: 0000000000012345-0000000001
 }
+
+// LatestLedger is the getLatestLedger response: the ledger the node has most
+// recently closed.
+func ExampleLatestLedger() {
+	client, stop := node(`{"id": "abc123", "protocolVersion": 23, "sequence": 1210}`)
+	defer stop()
+
+	ledger, err := client.GetLatestLedger(context.Background())
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("sequence:", ledger.Sequence, "protocol:", ledger.ProtocolVersion)
+	// Output:
+	// sequence: 1210 protocol: 23
+}
