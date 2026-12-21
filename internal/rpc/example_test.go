@@ -46,3 +46,29 @@ func ExampleGetEventsRequest() {
 	// Output:
 	// {"filters":[{"type":"contract","contractIds":["CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"]}],"pagination":{"cursor":"0004303916032008192-0000000001","limit":100}}
 }
+
+// An event as a node returns it. Nodes that answer in JSON fill TopicJSON and
+// ValueJSON; base64 nodes fill Topic and Value instead.
+func ExampleEvent() {
+	raw := `{
+		"id": "0004303916032008192-0000000001",
+		"type": "contract",
+		"ledger": 1002,
+		"ledgerClosedAt": "2026-12-01T10:00:00Z",
+		"contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+		"inSuccessfulContractCall": true,
+		"topicJson": [{"symbol": "transfer"}],
+		"valueJson": {"i128": "100"}
+	}`
+
+	var ev Event
+	if err := json.Unmarshal([]byte(raw), &ev); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(ev.ID, ev.Type, ev.Ledger)
+	fmt.Println(string(ev.TopicJSON[0]), string(ev.ValueJSON))
+	// Output:
+	// 0004303916032008192-0000000001 contract 1002
+	// {"symbol": "transfer"} {"i128": "100"}
+}
