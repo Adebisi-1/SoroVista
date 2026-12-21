@@ -1,9 +1,9 @@
 package ingest_test
 
 import (
-	"io"
+	"fmt"
 	"log/slog"
-	"time"
+	"os"
 
 	"github.com/sorotrail/sorovista/internal/decode"
 	"github.com/sorotrail/sorovista/internal/ingest"
@@ -16,10 +16,13 @@ func ExampleNew() {
 	var st store.Store
 	var dec decode.Decoder
 	opts := ingest.Options{
-		PollInterval: 10 * time.Second,
+		RetentionLedgers: 1000,
 	}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
-	ingester := ingest.New(client, st, dec, opts, log)
-	_ = ingester
+	ingester := ingest.New(client, st, dec, opts, logger)
+	fmt.Printf("%T\n", ingester)
+
+	// Output:
+	// *ingest.Ingester
 }
