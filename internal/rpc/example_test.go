@@ -59,3 +59,22 @@ func ExampleLatestLedger() {
 	// Output:
 	// sequence: 1210 protocol: 23
 }
+
+// Health is the getHealth response. LedgerRetentionWindow says how far back
+// the node still serves events, which is how far back standalone mode can
+// backfill when it starts.
+func ExampleHealth() {
+	client, stop := node(`{"status": "healthy", "latestLedger": 1210, "oldestLedger": 1, "ledgerRetentionWindow": 17280}`)
+	defer stop()
+
+	health, err := client.GetHealth(context.Background())
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("status:", health.Status)
+	fmt.Println("retention window:", health.LedgerRetentionWindow, "ledgers")
+	// Output:
+	// status: healthy
+	// retention window: 17280 ledgers
+}
