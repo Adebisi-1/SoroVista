@@ -62,6 +62,14 @@ func TestTruncateBytes(t *testing.T) {
 	}
 }
 
+func ExampleTruncateBytes() {
+	fmt.Println(TruncateBytes("日本語", 4))
+	fmt.Println(TruncateBytes("stellar", 10))
+	// Output:
+	// 日…
+	// stellar
+}
+
 func TestShortenRunes(t *testing.T) {
 	tests := []struct {
 		name string
