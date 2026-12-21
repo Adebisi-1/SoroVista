@@ -92,3 +92,11 @@ func TestShortenRunes(t *testing.T) {
 		})
 	}
 }
+
+func ExampleShortenRunes() {
+	fmt.Println(ShortenRunes("CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM", 4))
+	fmt.Println(ShortenRunes("stellar", 4))
+	// Output:
+	// CAAA…D2KM
+	// stellar
+}
