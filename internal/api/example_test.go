@@ -1,6 +1,7 @@
 package api_test
 
 import (
+	"context"
 	"io"
 	"log/slog"
 
@@ -9,8 +10,12 @@ import (
 )
 
 // fakeEventSource is a minimal source.EventSource implementation for the example.
-type fakeEventSource struct {
-	source.EventSource
+type fakeEventSource struct{}
+
+func (f *fakeEventSource) Events(ctx context.Context, after *uint64) (<-chan source.Event, <-chan error) {
+	ch := make(chan source.Event)
+	errCh := make(chan error)
+	return ch, errCh
 }
 
 func ExampleNew() {
