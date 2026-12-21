@@ -1,6 +1,7 @@
 package textutil
 
 import (
+	"fmt"
 	"testing"
 	"unicode/utf8"
 
@@ -28,6 +29,14 @@ func TestTruncateRunes(t *testing.T) {
 			assert.True(t, utf8.ValidString(got))
 		})
 	}
+}
+
+func ExampleTruncateRunes() {
+	fmt.Println(TruncateRunes("日本語の文章", 4))
+	fmt.Println(TruncateRunes("stellar", 10))
+	// Output:
+	// 日本語の…
+	// stellar
 }
 
 func TestTruncateBytes(t *testing.T) {
