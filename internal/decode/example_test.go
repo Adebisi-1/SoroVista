@@ -3,8 +3,8 @@ package decode_test
 import (
 	"fmt"
 
-	"github.com/stellar/go-stellar-sdk/xdr"
 	"github.com/sorotrail/sorovista/internal/decode"
+	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
 func ExampleNewXDRDecoder() {

@@ -9,7 +9,7 @@ import (
 )
 
 // fakeEventSource is a minimal source.EventSource implementation for the example.
-type fakeEventSource struct{
+type fakeEventSource struct {
 	source.EventSource
 }
 
