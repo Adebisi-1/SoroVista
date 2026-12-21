@@ -12,5 +12,5 @@ func ExampleNetworkByName() {
 		fmt.Println(net.Name)
 	}
 	// Output:
-	testnet
+	// testnet
 }
