@@ -8,12 +8,24 @@ import (
 	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
-func ExampleShorten() {
-	got := decode.Shorten("Hello, World!", 5)
-	fmt.Println(got)
+func ExampleTopicsValue() {
+	val := decode.TopicsValue("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef")
+	fmt.Println(val != "")
 	// Output:
-	// Hello…orld!
+	// true
 }
+
+func ExampleShorten() {
+	// Shorten abbreviates a long identifier for table display,
+	// keeping the specified number of runes from each end.
+	id := "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+	short := decode.Shorten(id, 6)
+	fmt.Println(short)
+
+	// Output:
+	// CDLZFC…HGCYSC
+}
+
 func ExampleNewXDRDecoder() {
 	dec := decode.NewXDRDecoder()
 
@@ -46,6 +58,7 @@ func ExampleRenderTopics() {
 	// Output:
 	// [transfer GABC]
 }
+
 func ExampleRender() {
 	raw := json.RawMessage(`{"symbol":"transfer"}`)
 	fmt.Println(decode.Render(raw))
@@ -109,4 +122,18 @@ func ExampleXDRDecoder() {
 	fmt.Println(string(raw))
 	// Output:
 	// {"i128":"1000"}
+}
+
+func ExampleEventName() {
+	sym := xdr.ScSymbol("transfer")
+	sc := xdr.ScVal{
+		Type: xdr.ScValTypeScvSymbol,
+		Sym:  &sym,
+	}
+	raw, _ := xdr.MarshalBase64(sc)
+	topics := json.RawMessage(`["` + raw + `"]`)
+	name := decode.EventName(topics)
+	fmt.Println(name)
+	// Output:
+	// transfer
 }
