@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/sorotrail/sorovista/internal/config"
-	"github.com/sorotrail/sorovista/internal/rpc"
 )
+
 
 func ExampleNetworkByName() {
 	if net := config.NetworkByName("testnet"); net != nil {
@@ -15,14 +15,15 @@ func ExampleNetworkByName() {
 	// testnet
 }
 
-func ExampleVerifyPassphrase() {
-	err := config.VerifyPassphrase(rpc.PassphraseTestnet, rpc.PassphraseTestnet)
+func ExampleLoad() {
+	cfg, err := config.Load()
 	if err != nil {
-		fmt.Println("error:", err)
+		fmt.Printf("error: %v\n", err)
 		return
 	}
-	fmt.Println("passphrases match")
 
+	// Verify configuration loaded successfully
+	fmt.Println(cfg != nil)
 	// Output:
-	// passphrases match
+	// true
 }
