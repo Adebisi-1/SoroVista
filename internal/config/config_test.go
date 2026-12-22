@@ -1,15 +1,17 @@
 package config
 
 import (
-	"log/slog"
+	"fmt"
 	"os"
+
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
 
 // validContract is a well-formed contract ID used across the tests.
 const validContract = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
@@ -526,4 +528,18 @@ func TestGetenv(t *testing.T) {
 		t.Setenv(key, "")
 		assert.Equal(t, "", getenv(key, ""))
 	})
+}
+func ExampleLoad() {
+	os.Setenv("DATABASE_URL", "postgres://localhost/sorovista")
+	defer os.Unsetenv("DATABASE_URL")
+
+	cfg, err := Load()
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+
+	fmt.Println(cfg.SourceMode)
+	// Output:
+	// rpc
 }
