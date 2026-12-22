@@ -1,6 +1,7 @@
 package source
 
 import (
+	"context"
 	"fmt"
 	"testing"
 	"time"
@@ -99,6 +100,53 @@ func TestNormalizeLimit(t *testing.T) {
 			assert.Equal(t, tt.want, NormalizeLimit(tt.limit))
 		})
 	}
+}
+
+type exampleEventSource struct {
+	events []Event
+}
+
+func (s exampleEventSource) ListContracts(context.Context, ContractQuery) (ContractPage, error) {
+	return ContractPage{}, nil
+}
+
+func (s exampleEventSource) ListEvents(context.Context, EventQuery) (EventPage, error) {
+	return EventPage{Events: s.events}, nil
+}
+
+func (s exampleEventSource) GetEvent(context.Context, string) (Event, error) {
+	return Event{}, ErrNotFound
+}
+
+func (s exampleEventSource) ContractStats(context.Context, string) (ContractStats, error) {
+	return ContractStats{}, nil
+}
+
+func (s exampleEventSource) EventBuckets(context.Context, BucketQuery) (BucketSeries, error) {
+	return BucketSeries{}, nil
+}
+
+func (s exampleEventSource) Stats(context.Context) (Stats, error) {
+	return Stats{}, nil
+}
+
+func (s exampleEventSource) Status(context.Context) Status {
+	return Status{Healthy: true, State: StateOK}
+}
+
+func ExampleEventSource() {
+	var events EventSource = exampleEventSource{
+		events: []Event{{ID: "0000000000000000001-0000000001", ContractID: "CABC"}},
+	}
+
+	page, err := events.ListEvents(context.Background(), EventQuery{ContractID: "CABC"})
+	if err != nil {
+		fmt.Println("listing events:", err)
+		return
+	}
+	fmt.Printf("found %d event for %s\n", len(page.Events), page.Events[0].ContractID)
+
+	// Output: found 1 event for CABC
 }
 
 // TestCountEventsIntoBuckets covers the pure tallying logic directly, without
