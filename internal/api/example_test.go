@@ -105,3 +105,20 @@ func ExampleServer() {
 	// 200
 	// {"version":"dev","commit":"none","build_date":"unknown"}
 }
+
+func ExampleEventQueryFromRequest() {
+	req, err := http.NewRequest(http.MethodGet, "/api/events?limit=10&type=contract", nil)
+	if err != nil {
+		panic(err)
+	}
+
+	q, err := api.EventQueryFromRequest(req)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("Limit: %d\nType: %s\n", q.Limit, q.Type)
+	// Output:
+	// Limit: 10
+	// Type: contract
+}

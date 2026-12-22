@@ -9,16 +9,11 @@ import (
 )
 
 func ExampleShorten() {
-	// Shorten abbreviates a long identifier for table display,
-	// keeping the specified number of runes from each end.
-	id := "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
-	short := decode.Shorten(id, 6)
-	fmt.Println(short)
-
+	got := decode.Shorten("Hello, World!", 5)
+	fmt.Println(got)
 	// Output:
-	// CDLZFC…HGCYSC
+	// Hello…orld!
 }
-
 func ExampleNewXDRDecoder() {
 	dec := decode.NewXDRDecoder()
 
@@ -50,6 +45,12 @@ func ExampleRenderTopics() {
 	fmt.Println(topics)
 	// Output:
 	// [transfer GABC]
+}
+func ExampleRender() {
+	raw := json.RawMessage(`{"symbol":"transfer"}`)
+	fmt.Println(decode.Render(raw))
+	// Output:
+	// transfer
 }
 
 // ExampleDecoder decodes through the interface, so any implementation could
