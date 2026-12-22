@@ -37,3 +37,21 @@ func ExampleNew() {
 	// Output:
 	// true
 }
+
+func ExampleFrom() {
+	// Behind the middleware, From returns the ID the caller sent in
+	// X-Request-ID; the middleware also echoes it on the response.
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set(reqid.Header, "test-req-id")
+
+	rec := httptest.NewRecorder()
+	handler := reqid.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Println(reqid.From(r))
+	}))
+	handler.ServeHTTP(rec, req)
+
+	fmt.Println(rec.Header().Get(reqid.Header))
+	// Output:
+	// test-req-id
+	// test-req-id
+}
