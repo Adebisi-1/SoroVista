@@ -225,3 +225,69 @@ func TestCountEventsIntoBucketsInvalidRanges(t *testing.T) {
 		})
 	}
 }
+
+func ExampleContractPage() {
+	page := ContractPage{
+		Contracts: []Contract{
+			{ID: "CABC123", EventCount: 42, FirstLedger: 100, LastLedger: 142},
+		},
+		NextCursor: "next-page",
+	}
+
+	contract := page.Contracts[0]
+	fmt.Printf("%s has %d events\n", contract.ID, contract.EventCount)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// CABC123 has 42 events
+	// true
+}
+
+func ExampleEventBucket() {
+	start := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
+	bucket := EventBucket{
+		Start: start,
+		End:   start.Add(15 * time.Minute),
+		Count: 3,
+	}
+
+	fmt.Printf("%s: %d events\n", bucket.Start.Format("15:04"), bucket.Count)
+	// Output: 12:00: 3 events
+}
+
+func ExampleEventPage() {
+	page := EventPage{
+		Events: []Event{
+			{ID: "0000000000000001-0000000001", ContractID: "CABC123"},
+		},
+		NextCursor: "next-page",
+	}
+
+	fmt.Printf("%d event for %s\n", len(page.Events), page.Events[0].ContractID)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// 1 event for CABC123
+	// true
+}
+
+func ExampleContractStats() {
+	stats := ContractStats{
+		ContractID:  "CABC123",
+		TotalEvents: 42,
+		FirstLedger: 100,
+		LastLedger:  142,
+		TypeBreakdown: []TypeCount{
+			{Type: "transfer", Count: 30},
+			{Type: "mint", Count: 12},
+		},
+	}
+
+	fmt.Printf("%s: %d events, ledgers %d-%d\n",
+		stats.ContractID, stats.TotalEvents, stats.FirstLedger, stats.LastLedger)
+	for _, count := range stats.TypeBreakdown {
+		fmt.Printf("%s: %d\n", count.Type, count.Count)
+	}
+	// Output:
+	// CABC123: 42 events, ledgers 100-142
+	// transfer: 30
+	// mint: 12
+}

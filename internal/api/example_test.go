@@ -64,21 +64,11 @@ func ExampleNew() {
 	// Output:
 	// 200
 }
-func ExampleEventQueryFromRequest() {
-	req, err := http.NewRequest(http.MethodGet, "/api/events?limit=10&type=contract", nil)
-	if err != nil {
-		panic(err)
-	}
-
-	q, err := api.EventQueryFromRequest(req)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Printf("Limit: %d\nType: %s\n", q.Limit, q.Type)
+func ExampleNewBrokerWithBuffer() {
+	broker := api.NewBrokerWithBuffer(128)
+	fmt.Printf("Subscriber count: %d\n", broker.SubscriberCount())
 	// Output:
-	// Limit: 10
-	// Type: contract
+	// Subscriber count: 0
 }
 
 func ExampleBucketQueryFromRequest() {
@@ -114,4 +104,21 @@ func ExampleServer() {
 	// Output:
 	// 200
 	// {"version":"dev","commit":"none","build_date":"unknown"}
+}
+
+func ExampleEventQueryFromRequest() {
+	req, err := http.NewRequest(http.MethodGet, "/api/events?limit=10&type=contract", nil)
+	if err != nil {
+		panic(err)
+	}
+
+	q, err := api.EventQueryFromRequest(req)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("Limit: %d\nType: %s\n", q.Limit, q.Type)
+	// Output:
+	// Limit: 10
+	// Type: contract
 }
