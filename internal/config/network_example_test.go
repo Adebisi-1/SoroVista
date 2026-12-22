@@ -2,17 +2,19 @@ package config_test
 
 import (
 	"fmt"
-
 	"github.com/sorotrail/sorovista/internal/config"
 )
 
 func ExampleParseNetwork() {
-	net, err := config.ParseNetwork("mainnet")
+	netConfig, err := config.ParseNetwork("tcp://127.0.0.1:8080")
 	if err != nil {
-		fmt.Println(err)
+		fmt.Printf("Error: %v\n", err)
 		return
 	}
-	fmt.Println(net)
+
+	fmt.Println(netConfig.Network)
+	fmt.Println(netConfig.Address)
 	// Output:
-	// mainnet
+	// tcp
+	// 127.0.0.1:8080
 }
