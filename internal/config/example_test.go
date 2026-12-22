@@ -2,9 +2,9 @@ package config_test
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/sorotrail/sorovista/internal/config"
-	"github.com/sorotrail/sorovista/internal/rpc"
 )
 
 func ExampleNetworkByName() {
@@ -15,14 +15,19 @@ func ExampleNetworkByName() {
 	// testnet
 }
 
-func ExampleVerifyPassphrase() {
-	err := config.VerifyPassphrase(rpc.PassphraseTestnet, rpc.PassphraseTestnet)
+func ExampleLoad() {
+	// The default (standalone) mode stores events itself, so it needs a database.
+	os.Setenv("DATABASE_URL", "postgres://localhost/sorovista")
+	defer os.Unsetenv("DATABASE_URL")
+
+	cfg, err := config.Load()
 	if err != nil {
-		fmt.Println("error:", err)
+		fmt.Printf("error: %v\n", err)
 		return
 	}
-	fmt.Println("passphrases match")
 
+	// Verify configuration loaded successfully
+	fmt.Println(cfg.HTTPAddr != "")
 	// Output:
-	// passphrases match
+	// true
 }
