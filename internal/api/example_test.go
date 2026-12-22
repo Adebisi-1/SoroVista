@@ -2,36 +2,58 @@ package api_test
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 
 	"github.com/sorotrail/sorovista/internal/api"
 	"github.com/sorotrail/sorovista/internal/source"
 )
 
-// fakeEventSource is a minimal source.EventSource implementation for the example.
-type fakeEventSource struct{}
+// emptySource is a source.EventSource with nothing in it. It is enough to
+// construct a server and to serve the endpoints that do not read events.
+type emptySource struct{}
 
-func (f *fakeEventSource) Events(ctx context.Context, after *uint64) (<-chan source.Event, <-chan error) {
-	ch := make(chan source.Event)
-	errCh := make(chan error)
-	return ch, errCh
+func (emptySource) ListContracts(context.Context, source.ContractQuery) (source.ContractPage, error) {
+	return source.ContractPage{}, nil
 }
 
-func (f *fakeEventSource) ContractStats(ctx context.Context, contractID string) (source.ContractStats, error) {
+func (emptySource) ListEvents(context.Context, source.EventQuery) (source.EventPage, error) {
+	return source.EventPage{}, nil
+}
+
+func (emptySource) GetEvent(context.Context, string) (source.Event, error) {
+	return source.Event{}, source.ErrNotFound
+}
+
+func (emptySource) ContractStats(context.Context, string) (source.ContractStats, error) {
 	return source.ContractStats{}, nil
+}
+
+func (emptySource) EventBuckets(context.Context, source.BucketQuery) (source.BucketSeries, error) {
+	return source.BucketSeries{}, nil
+}
+
+func (emptySource) Stats(context.Context) (source.Stats, error) {
+	return source.Stats{}, nil
+}
+
+func (emptySource) Status(context.Context) source.Status {
+	return source.Status{Healthy: true}
 }
 
 func ExampleNew() {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	src := &fakeEventSource{}
+	srv := api.New(emptySource{}, log)
 
-	srv := api.New(src, log)
+	// Routes returns the API router; cmd/sorovista mounts it under /api.
+	req := httptest.NewRequest(http.MethodGet, "/version", nil)
+	rec := httptest.NewRecorder()
+	srv.Routes().ServeHTTP(rec, req)
 
-	if srv != nil {
-		print("API server created successfully\n")
-	}
-
+	fmt.Println(rec.Code)
 	// Output:
-	// API server created successfully
+	// 200
 }
