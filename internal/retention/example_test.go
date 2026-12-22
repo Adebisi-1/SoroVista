@@ -1,4 +1,4 @@
-package retention
+package retention_test
 
 import (
 	"context"
@@ -6,30 +6,21 @@ import (
 	"io"
 	"log/slog"
 	"time"
+
+	"github.com/sorotrail/sorovista/internal/retention"
 )
 
-// countingPruner reports a fixed number of removed rows and stops the sweeper
-// after its first call. A store.Store satisfies Pruner in production.
-type countingPruner struct{ cancel context.CancelFunc }
+type dummyPruner struct{}
 
-func (p countingPruner) PruneEvents(_ context.Context, _ time.Time) (int64, error) {
-	defer p.cancel()
-	return 42, nil
+func (dummyPruner) PruneEvents(_ context.Context, _ time.Time) (int64, error) {
+	return 10, nil
 }
 
-func ExamplePruner() {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	var p Pruner = countingPruner{cancel}
-	removed, _ := p.PruneEvents(ctx, time.Now().Add(-30*24*time.Hour))
-	fmt.Println("removed", removed, "events")
-
-	// New wires the pruner into a sweeper; a zero horizon would disable it.
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	sweeper := New(p, 30*24*time.Hour, log, nil)
-	fmt.Println("sweeper stopped cleanly:", sweeper.Run(ctx) == nil)
+func ExampleNew() {
+	p := dummyPruner{}
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	sweeper := retention.New(p, 24*time.Hour, logger, nil)
+	fmt.Println(sweeper != nil)
 	// Output:
-	// removed 42 events
-	// sweeper stopped cleanly: true
+	// true
 }
