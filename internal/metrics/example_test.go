@@ -25,3 +25,10 @@ func ExampleMetrics() {
 	// sorovista_events_ingested_total 3
 	// sorovista_polls_total{outcome="ok"} 1
 }
+
+func ExampleNew() {
+	m := New()
+	fmt.Println(m != nil)
+	// Output:
+	// true
+}

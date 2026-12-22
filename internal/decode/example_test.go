@@ -9,11 +9,16 @@ import (
 )
 
 func ExampleShorten() {
-	got := decode.Shorten("Hello, World!", 5)
-	fmt.Println(got)
+	// Shorten abbreviates a long identifier for table display,
+	// keeping the specified number of runes from each end.
+	id := "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+	short := decode.Shorten(id, 6)
+	fmt.Println(short)
+
 	// Output:
-	// Hello…orld!
+	// CDLZFC…HGCYSC
 }
+
 func ExampleNewXDRDecoder() {
 	dec := decode.NewXDRDecoder()
 
@@ -46,6 +51,7 @@ func ExampleRenderTopics() {
 	// Output:
 	// [transfer GABC]
 }
+
 func ExampleRender() {
 	raw := json.RawMessage(`{"symbol":"transfer"}`)
 	fmt.Println(decode.Render(raw))
@@ -109,4 +115,16 @@ func ExampleXDRDecoder() {
 	fmt.Println(string(raw))
 	// Output:
 	// {"i128":"1000"}
+}
+
+func ExampleEventName() {
+	// The event name is the first topic, when it is a symbol or a string.
+	topics := json.RawMessage(`[{"symbol":"transfer"},{"string":"extra"}]`)
+	fmt.Println(decode.EventName(topics))
+
+	// Topics that do not follow the convention yield an empty name.
+	fmt.Printf("%q\n", decode.EventName(json.RawMessage(`[{"u32":7}]`)))
+	// Output:
+	// transfer
+	// ""
 }
