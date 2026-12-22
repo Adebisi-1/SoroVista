@@ -64,6 +64,22 @@ func ExampleNew() {
 	// Output:
 	// 200
 }
+func ExampleEventQueryFromRequest() {
+	req, err := http.NewRequest(http.MethodGet, "/api/events?limit=10&type=contract", nil)
+	if err != nil {
+		panic(err)
+	}
+
+	q, err := api.EventQueryFromRequest(req)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("Limit: %d\nType: %s\n", q.Limit, q.Type)
+	// Output:
+	// Limit: 10
+	// Type: contract
+}
 
 func ExampleBucketQueryFromRequest() {
 	req, err := http.NewRequest(http.MethodGet, "/api/events/buckets?interval=1h&from=2024-01-01T00:00:00Z&to=2024-01-02T00:00:00Z", nil)
