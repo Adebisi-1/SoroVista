@@ -23,7 +23,7 @@ func ExampleLoad() {
 	}
 
 	// Verify configuration loaded successfully
-	fmt.Println(cfg != nil)
+	fmt.Println(cfg.HTTPAddr != "")
 	// Output:
 	// true
 }
