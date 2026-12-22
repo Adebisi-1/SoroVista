@@ -18,7 +18,7 @@ func (f *fakeEventSource) Events(ctx context.Context, after *uint64) (<-chan sou
 	return ch, errCh
 }
 
-func (f *fakeEventSource) ContractStats(ctx context.Context) (source.ContractStats, error) {
+func (f *fakeEventSource) ContractStats(ctx context.Context, contractID string) (source.ContractStats, error) {
 	return source.ContractStats{}, nil
 }
 
