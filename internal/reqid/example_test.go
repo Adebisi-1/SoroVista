@@ -3,17 +3,21 @@ package reqid_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 
 	"github.com/sorotrail/sorovista/internal/reqid"
 )
 
 func ExampleFrom() {
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req, _ := http.NewRequest("GET", "/", nil)
+	req.Header.Set(reqid.Header, "test-req-id")
 
-	id := reqid.From(req)
-	fmt.Println(len(id) > 0)
+	var id string
+	handler := reqid.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id = reqid.From(r)
+	}))
+	handler.ServeHTTP(nil, req)
 
+	fmt.Println(id)
 	// Output:
-	// true
+	// test-req-id
 }
