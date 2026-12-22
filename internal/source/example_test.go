@@ -11,5 +11,5 @@ func ExampleSanitizeDetail() {
 	sanitized := source.SanitizeDetail(msg)
 	fmt.Println(sanitized)
 	// Output:
-	// connect to postgres://user:REDACTED@localhost:5432/db failed
+	// connect to postgres://REDACTED@localhost:5432/db failed
 }
