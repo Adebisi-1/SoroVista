@@ -44,6 +44,13 @@ func (emptySource) Status(context.Context) source.Status {
 	return source.Status{Healthy: true}
 }
 
+func ExampleNewBroker() {
+	broker := api.NewBroker()
+	fmt.Println(broker != nil)
+	// Output:
+	// true
+}
+
 func ExampleNew() {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	srv := api.New(emptySource{}, log)
@@ -56,4 +63,21 @@ func ExampleNew() {
 	fmt.Println(rec.Code)
 	// Output:
 	// 200
+}
+
+func ExampleBucketQueryFromRequest() {
+	req, err := http.NewRequest(http.MethodGet, "/api/events/buckets?interval=1h&from=2024-01-01T00:00:00Z&to=2024-01-02T00:00:00Z", nil)
+	if err != nil {
+		panic(err)
+	}
+
+	q, err := api.BucketQueryFromRequest(req)
+	if err != nil {
+		fmt.Println("err:", err)
+		return
+	}
+
+	fmt.Printf("interval: %s\n", q.Interval)
+	// Output:
+	// interval: 1h0m0s
 }
