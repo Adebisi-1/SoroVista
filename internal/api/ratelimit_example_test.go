@@ -39,3 +39,26 @@ func ExampleRateLimiter() {
 	// 200
 	// 429
 }
+
+func ExampleNewRateLimiter() {
+	// A zero config means rate limiting is off: NewRateLimiter returns nil.
+	fmt.Println(NewRateLimiter(RateLimitConfig{}) == nil)
+
+	// One request per second per client, with room for a burst of one.
+	limiter := NewRateLimiter(RateLimitConfig{RPS: 1, Burst: 1})
+	handler := limiter.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+
+	for i := 0; i < 2; i++ {
+		req := httptest.NewRequest(http.MethodGet, "/api/stats", nil)
+		req.RemoteAddr = "203.0.113.7:4321"
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		fmt.Println(rec.Code)
+	}
+	// Output:
+	// true
+	// 204
+	// 429
+}
