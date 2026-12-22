@@ -64,6 +64,12 @@ func ExampleNew() {
 	// Output:
 	// 200
 }
+func ExampleNewBrokerWithBuffer() {
+	broker := api.NewBrokerWithBuffer(128)
+	fmt.Printf("Subscriber count: %d\n", broker.SubscriberCount())
+	// Output:
+	// Subscriber count: 0
+}
 
 func ExampleBucketQueryFromRequest() {
 	req, err := http.NewRequest(http.MethodGet, "/api/events/buckets?interval=1h&from=2024-01-01T00:00:00Z&to=2024-01-02T00:00:00Z", nil)
