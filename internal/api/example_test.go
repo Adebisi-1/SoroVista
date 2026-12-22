@@ -122,3 +122,10 @@ func ExampleEventQueryFromRequest() {
 	// Limit: 10
 	// Type: contract
 }
+
+func ExampleNewRateLimiter() {
+	limiter := api.NewRateLimiter(api.RateLimitConfig{RPS: 10, Burst: 20})
+	fmt.Println(limiter != nil)
+	// Output:
+	// true
+}
