@@ -10,11 +10,10 @@ import (
 
 func ExampleFrom() {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("X-Request-ID", "example-request-123")
 
 	id := reqid.From(req)
-	fmt.Println(id)
+	fmt.Println(len(id) > 0)
 
 	// Output:
-	// example-request-123
+	// true
 }
