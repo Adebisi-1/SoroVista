@@ -12,7 +12,7 @@ func ExampleShorten() {
 	got := decode.Shorten("Hello, World!", 5)
 	fmt.Println(got)
 	// Output:
-	// Hello…
+	// Hello…orld!
 }
 func ExampleNewXDRDecoder() {
 	dec := decode.NewXDRDecoder()

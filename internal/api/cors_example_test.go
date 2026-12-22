@@ -1,4 +1,4 @@
-package api
+package api_test
 
 import (
 	"fmt"
@@ -9,7 +9,7 @@ import (
 )
 
 func ExampleCORSConfig() {
-	cfg := CORSConfig{Origins: []string{"https://app.example.com"}}
+	cfg := api.CORSConfig{Origins: []string{"https://app.example.com"}}
 
 	fmt.Println(cfg.Allowed("https://app.example.com"))
 	fmt.Println(cfg.Allowed("https://evil.example.com"))
