@@ -1,74 +1,80 @@
-package rpc
+package rpc_test
 
 import (
-	"encoding/json"
+	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+
+	"github.com/sorotrail/sorovista/internal/rpc"
 )
 
-// A filter matches events of one type from a set of contracts. It is sent to
-// the node as the JSON below.
-func ExampleEventFilter() {
-	filter := EventFilter{
-		Type:        "contract",
-		ContractIDs: []string{"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},
-	}
-
-	out, _ := json.Marshal(filter)
-	fmt.Println(string(out))
-	// Output:
-	// {"type":"contract","contractIds":["CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"]}
+// node starts a fake Stellar RPC node that answers every call with result,
+// and returns a client pointed at it plus a function that stops the node.
+func node(result string) (*rpc.HTTPClient, func()) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":1,"result":%s}`, result)
+	}))
+	return rpc.NewHTTPClient(srv.URL, srv.Client()), srv.Close
 }
 
-// Pagination asks for one page of 50 events. After the first page, pass the
-// cursor the node returned and leave StartLedger unset on the request.
-func ExamplePagination() {
-	page := Pagination{Cursor: "0004303916032008192-0000000001", Limit: 50}
+// GetEventsResult is one page of getEvents. When the node returns a cursor,
+// pass it back in Pagination to fetch the next page.
+func ExampleGetEventsResult() {
+	client, stop := node(`{
+		"events": [{"id": "0000000000012345-0000000001", "type": "contract", "ledger": 1200, "contractId": "CABC"}],
+		"latestLedger": 1210,
+		"cursor": "0000000000012345-0000000001"
+	}`)
+	defer stop()
 
-	out, _ := json.Marshal(page)
-	fmt.Println(string(out))
-	// Output:
-	// {"cursor":"0004303916032008192-0000000001","limit":50}
-}
-
-// A request that resumes from a cursor carries the filters and the page, and
-// no StartLedger, because the node rejects both together.
-func ExampleGetEventsRequest() {
-	req := GetEventsRequest{
-		Filters: []EventFilter{{
-			Type:        "contract",
-			ContractIDs: []string{"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},
-		}},
-		Pagination: &Pagination{Cursor: "0004303916032008192-0000000001", Limit: DefaultEventsLimit},
-	}
-
-	out, _ := json.Marshal(req)
-	fmt.Println(string(out))
-	// Output:
-	// {"filters":[{"type":"contract","contractIds":["CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"]}],"pagination":{"cursor":"0004303916032008192-0000000001","limit":100}}
-}
-
-// An event as a node returns it. Nodes that answer in JSON fill TopicJSON and
-// ValueJSON; base64 nodes fill Topic and Value instead.
-func ExampleEvent() {
-	raw := `{
-		"id": "0004303916032008192-0000000001",
-		"type": "contract",
-		"ledger": 1002,
-		"ledgerClosedAt": "2026-12-01T10:00:00Z",
-		"contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-		"inSuccessfulContractCall": true,
-		"topicJson": [{"symbol": "transfer"}],
-		"valueJson": {"i128": "100"}
-	}`
-
-	var ev Event
-	if err := json.Unmarshal([]byte(raw), &ev); err != nil {
-		fmt.Println(err)
+	page, err := client.GetEvents(context.Background(), rpc.GetEventsRequest{
+		StartLedger: 1200,
+		Pagination:  &rpc.Pagination{Limit: rpc.DefaultEventsLimit},
+	})
+	if err != nil {
+		fmt.Println("error:", err)
 		return
 	}
-	fmt.Println(ev.ID, ev.Type, ev.Ledger)
-	fmt.Println(string(ev.TopicJSON[0]), string(ev.ValueJSON))
+	fmt.Println("events:", len(page.Events), "latest ledger:", page.LatestLedger)
+	fmt.Println("next cursor:", page.Cursor)
 	// Output:
-	// 0004303916032008192-0000000001 contract 1002
-	// {"symbol": "transfer"} {"i128": "100"}
+	// events: 1 latest ledger: 1210
+	// next cursor: 0000000000012345-0000000001
+}
+
+// LatestLedger is the getLatestLedger response: the ledger the node has most
+// recently closed.
+func ExampleLatestLedger() {
+	client, stop := node(`{"id": "abc123", "protocolVersion": 23, "sequence": 1210}`)
+	defer stop()
+
+	ledger, err := client.GetLatestLedger(context.Background())
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("sequence:", ledger.Sequence, "protocol:", ledger.ProtocolVersion)
+	// Output:
+	// sequence: 1210 protocol: 23
+}
+
+// Health is the getHealth response. LedgerRetentionWindow says how far back
+// the node still serves events, which is how far back standalone mode can
+// backfill when it starts.
+func ExampleHealth() {
+	client, stop := node(`{"status": "healthy", "latestLedger": 1210, "oldestLedger": 1, "ledgerRetentionWindow": 17280}`)
+	defer stop()
+
+	health, err := client.GetHealth(context.Background())
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("status:", health.Status)
+	fmt.Println("retention window:", health.LedgerRetentionWindow, "ledgers")
+	// Output:
+	// status: healthy
+	// retention window: 17280 ledgers
 }
