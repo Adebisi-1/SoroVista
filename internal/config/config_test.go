@@ -529,6 +529,7 @@ func TestGetenv(t *testing.T) {
 		assert.Equal(t, "", getenv(key, ""))
 	})
 }
+
 func ExampleLoad() {
 	os.Setenv("DATABASE_URL", "postgres://localhost/sorovista")
 	defer os.Unsetenv("DATABASE_URL")
