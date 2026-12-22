@@ -3,21 +3,37 @@ package reqid_test
 import (
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"regexp"
 
 	"github.com/sorotrail/sorovista/internal/reqid"
 )
 
+func ExampleNew() {
+	id := reqid.New()
+
+	// Verify the ID is a 16-character hex string.
+	matched, _ := regexp.MatchString(`^[0-9a-f]{16}$`, id)
+	fmt.Println(matched)
+
+	// Output:
+	// true
+}
+
 func ExampleFrom() {
-	req, _ := http.NewRequest("GET", "/", nil)
+	// Behind the middleware, From returns the ID the caller sent in
+	// X-Request-ID; the middleware also echoes it on the response.
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set(reqid.Header, "test-req-id")
 
-	var id string
+	rec := httptest.NewRecorder()
 	handler := reqid.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id = reqid.From(r)
+		fmt.Println(reqid.From(r))
 	}))
-	handler.ServeHTTP(nil, req)
+	handler.ServeHTTP(rec, req)
 
-	fmt.Println(id)
+	fmt.Println(rec.Header().Get(reqid.Header))
 	// Output:
+	// test-req-id
 	// test-req-id
 }
