@@ -2,12 +2,12 @@ package config
 
 import (
 	"fmt"
-	"os"
-
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
