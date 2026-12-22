@@ -2,45 +2,27 @@ package config_test
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/sorotrail/sorovista/internal/config"
+	"github.com/sorotrail/sorovista/internal/rpc"
 )
 
-
 func ExampleNetworkByName() {
-	env := func(key string) string {
-		switch key {
-		case "NETWORK":
-			return "testnet"
-		default:
-			return ""
-		}
+	if net := config.NetworkByName("testnet"); net != nil {
+		fmt.Println(net.Name)
 	}
+	// Output:
+	// testnet
+}
 
-	net, err := config.NetworkByName(env)
+func ExampleVerifyPassphrase() {
+	err := config.VerifyPassphrase(rpc.PassphraseTestnet, rpc.PassphraseTestnet)
 	if err != nil {
 		fmt.Println("error:", err)
 		return
 	}
+	fmt.Println("passphrases match")
 
-	fmt.Println(net.Name)
 	// Output:
-	// testnet
-}
-func ExampleParseNetwork() {
-	os.Setenv("NETWORK", "testnet")
-	defer os.Unsetenv("NETWORK")
-
-	net, err := config.ParseNetwork(os.Getenv)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	fmt.Println(net.Name)
-	fmt.Println(net.RPCURL)
-	// Output:
-	// testnet
-	// https://soroban-testnet.stellar.org
+	// passphrases match
 }
