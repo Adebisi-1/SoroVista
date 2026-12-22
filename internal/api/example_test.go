@@ -44,6 +44,13 @@ func (emptySource) Status(context.Context) source.Status {
 	return source.Status{Healthy: true}
 }
 
+func ExampleNewBroker() {
+	broker := api.NewBroker()
+	fmt.Println(broker != nil)
+	// Output:
+	// true
+}
+
 func ExampleNew() {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	srv := api.New(emptySource{}, log)
