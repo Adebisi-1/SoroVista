@@ -51,6 +51,12 @@ func ExampleRenderTopics() {
 	// Output:
 	// [transfer GABC]
 }
+func ExampleRender() {
+	raw := json.RawMessage(`{"symbol":"transfer"}`)
+	fmt.Println(decode.Render(raw))
+	// Output:
+	// transfer
+}
 
 // ExampleDecoder decodes through the interface, so any implementation could
 // stand in for the default one, and renders each result for display.
