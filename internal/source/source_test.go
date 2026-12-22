@@ -10,6 +10,56 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func ExampleTypeCount() {
+	counts := []TypeCount{
+		{Type: "contract", Count: 12},
+		{Type: "system", Count: 3},
+	}
+	for _, count := range counts {
+		fmt.Printf("%s: %d\n", count.Type, count.Count)
+	}
+	// Output:
+	// contract: 12
+	// system: 3
+}
+
+func ExampleContractQuery() {
+	query := ContractQuery{
+		Search: "token",
+		Limit:  10,
+	}
+	fmt.Printf("Find up to %d contracts matching %q.\n", query.Limit, query.Search)
+	// Output:
+	// Find up to 10 contracts matching "token".
+}
+
+func ExampleEventQuery() {
+	query := EventQuery{
+		ContractID: "token-contract",
+		Type:       "contract",
+		FromLedger: 100,
+		ToLedger:   200,
+		Limit:      25,
+	}
+	fmt.Printf("Find up to %d %s events for %s from ledger %d through %d.\n",
+		query.Limit, query.Type, query.ContractID, query.FromLedger, query.ToLedger)
+	// Output:
+	// Find up to 25 contract events for token-contract from ledger 100 through 200.
+}
+
+func ExampleContract() {
+	contract := Contract{
+		ID:          "token-contract",
+		EventCount:  42,
+		FirstLedger: 100,
+		LastLedger:  200,
+	}
+	fmt.Printf("%s emitted %d events between ledgers %d and %d.\n",
+		contract.ID, contract.EventCount, contract.FirstLedger, contract.LastLedger)
+	// Output:
+	// token-contract emitted 42 events between ledgers 100 and 200.
+}
+
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
 		name  string
