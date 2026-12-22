@@ -118,15 +118,13 @@ func ExampleXDRDecoder() {
 }
 
 func ExampleEventName() {
-	sym := xdr.ScSymbol("transfer")
-	sc := xdr.ScVal{
-		Type: xdr.ScValTypeScvSymbol,
-		Sym:  &sym,
-	}
-	raw, _ := xdr.MarshalBase64(sc)
-	topics := json.RawMessage(`["` + raw + `"]`)
-	name := decode.EventName(topics)
-	fmt.Println(name)
+	// The event name is the first topic, when it is a symbol or a string.
+	topics := json.RawMessage(`[{"symbol":"transfer"},{"string":"extra"}]`)
+	fmt.Println(decode.EventName(topics))
+
+	// Topics that do not follow the convention yield an empty name.
+	fmt.Printf("%q\n", decode.EventName(json.RawMessage(`[{"u32":7}]`)))
 	// Output:
 	// transfer
+	// ""
 }
