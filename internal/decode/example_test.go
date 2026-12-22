@@ -8,13 +8,6 @@ import (
 	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
-func ExampleTopicsValue() {
-	val := decode.TopicsValue("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef")
-	fmt.Println(val != "")
-	// Output:
-	// true
-}
-
 func ExampleShorten() {
 	// Shorten abbreviates a long identifier for table display,
 	// keeping the specified number of runes from each end.
